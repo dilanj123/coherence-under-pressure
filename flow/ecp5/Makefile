@@ -27,7 +27,7 @@ PACKAGE     ?= CABGA381
 
 ROOT  := ../..
 BUILD := build
-RTL   := $(ROOT)/rtl/private_cache.sv $(ROOT)/rtl/coherence_top.sv \
+RTL   := $(ROOT)/rtl/coherence_pkg.sv $(ROOT)/rtl/private_cache.sv $(ROOT)/rtl/backing_sram.sv $(ROOT)/rtl/coherence_counters.sv $(ROOT)/rtl/directory.sv $(ROOT)/rtl/coherence_top.sv \
          coherence_ooc.sv
 
 .PHONY: route synth summary clean

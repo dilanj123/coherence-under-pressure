@@ -15,7 +15,7 @@ sim:
 
 lint:
 	$(OSS)/verilator --lint-only --language 1800-2012 -Wall \
-	    rtl/private_cache.sv rtl/coherence_top.sv --top-module coherence_top
+	    rtl/coherence_pkg.sv rtl/private_cache.sv rtl/backing_sram.sv rtl/coherence_counters.sv rtl/directory.sv rtl/coherence_top.sv --top-module coherence_top
 
 synth:
 	mkdir -p results
