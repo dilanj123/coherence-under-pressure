@@ -9,6 +9,27 @@ with the Exclusive state this is the full MESI version.
 Not a CPU, a NoC or CHI. The directory runs one transaction at a
 time, so per-line order is exactly acceptance order.
 
+## RTL diagram
+
+Blue = datapath, orange = control, green = memory/state, purple = output, grey = external.
+
+```mermaid
+flowchart LR
+    A0["agent 0<br/>load/store/evict"]:::ext <--> C0["private cache 0<br/>4 sets x 2 ways"]:::mem
+    A1["agent 1<br/>load/store/evict"]:::ext <--> C1["private cache 1<br/>4 sets x 2 ways"]:::mem
+    C0 <-->|"GetS/GetM/Upgrade"| DIR["directory<br/>state + sharers + FSM"]:::ctrl
+    C1 <-->|"GetS/GetM/Upgrade"| DIR
+    DIR -->|"Inv / Fwd"| C0
+    DIR -->|"Inv / Fwd"| C1
+    DIR <--> SRAM["backing SRAM<br/>64 lines"]:::mem
+    DIR -. "events" .-> CNT["counters"]:::out
+    classDef data fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef ctrl fill:#ffedd5,stroke:#ea580c,color:#7c2d12
+    classDef mem fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef out fill:#f3e8ff,stroke:#9333ea,color:#581c87
+    classDef ext fill:#f3f4f6,stroke:#6b7280,color:#111827
+```
+
 ## Spec
 
 - 64 lines, 6-bit addresses (index `addr[1:0]`, tag `addr[5:2]`).
