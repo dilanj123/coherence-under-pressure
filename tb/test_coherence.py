@@ -185,7 +185,7 @@ async def simultaneous_requests_and_backpressure(dut):
 @cocotb.test()
 async def seeded_random_vs_oracle(dut):
     d = await start(dut)
-    for seed, n_ops, addr_hi in [(20261222, 600, 16), (7, 300, 64)]:
+    for seed, n_ops, addr_hi in [(20261222, 3000, 16), (7, 2000, 64)]:
         await d.reset()
         o = Oracle()
         rng = random.Random(seed)

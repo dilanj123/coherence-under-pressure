@@ -85,7 +85,7 @@ make formal   # scoped formal: BMC + cover (formal/coherence.sby)
   invariant checks.
 - Cocotb: **5/5 pass** — directed MESI walk (every message kind seen),
   conflict evictions, simultaneous requests + response backpressure,
-  seeded random vs oracle (600 ops over 16 lines + 300 over 64, every
+  seeded random vs oracle (3,000 ops over 16 lines + 2,000 over 64, every
   response and all 13 counters compared), and a negative control proving
   the checker rejects corrupted data/hit/counters.
 - Verilator lint `-Wall`: clean.
@@ -114,5 +114,9 @@ make formal   # scoped formal: BMC + cover (formal/coherence.sby)
 
 One transaction at a time, two agents, one word per line, no byte enables,
 no atomics, no snoop filter, formal checking bounded (above), routed
-timing core-only via an OOC shell (no board). The value here is a correct,
-checked protocol core that could be widened — not a production cache.
+timing core-only via an OOC shell (no board). Multiple outstanding
+transactions were considered and deliberately not added: they would need
+MSHRs, per-line locking/ordering and a reworked oracle and formal model,
+which is a different design point from this serialized core. The value
+here is a correct, checked protocol core that could be widened — not a
+production cache.
