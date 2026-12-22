@@ -1,5 +1,5 @@
-# Scoped formal for coherence_top (properties in rtl/coherence_top.sv
-# under `ifdef FORMAL). Run from the repo root, e.g.
+# Scoped formal for coherence_top (properties in
+# formal/coherence_props.sv, instantiated under `ifdef FORMAL). Run from the repo root, e.g.
 #   sby -f -d formal/build_bmc   formal/coherence.sby bmc
 #   sby -f -d formal/build_state formal/coherence.sby state
 #   sby -f -d formal/build_cover formal/coherence.sby cover
@@ -30,13 +30,18 @@ cover: depth 20
 smtbmc bitwuzla
 
 [script]
-bmc: read -formal -D FORMAL -sv private_cache.sv coherence_top.sv coherence_formal.sv
-state: read -formal -D FORMAL -D FORMAL_NO_DATA -sv private_cache.sv coherence_top.sv coherence_formal.sv
-cover: read -formal -D FORMAL -sv private_cache.sv coherence_top.sv coherence_formal.sv
+bmc: read -formal -D FORMAL -sv coherence_pkg.sv private_cache.sv backing_sram.sv coherence_counters.sv directory.sv coherence_top.sv coherence_props.sv coherence_formal.sv
+state: read -formal -D FORMAL -D FORMAL_NO_DATA -sv coherence_pkg.sv private_cache.sv backing_sram.sv coherence_counters.sv directory.sv coherence_top.sv coherence_props.sv coherence_formal.sv
+cover: read -formal -D FORMAL -sv coherence_pkg.sv private_cache.sv backing_sram.sv coherence_counters.sv directory.sv coherence_top.sv coherence_props.sv coherence_formal.sv
 prep -top coherence_formal -flatten
 opt_clean
 
 [files]
+rtl/coherence_pkg.sv
 rtl/private_cache.sv
+rtl/backing_sram.sv
+rtl/coherence_counters.sv
+rtl/directory.sv
 rtl/coherence_top.sv
+formal/coherence_props.sv
 formal/coherence_formal.sv

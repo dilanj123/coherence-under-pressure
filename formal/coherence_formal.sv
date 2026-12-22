@@ -1,10 +1,9 @@
 // Formal harness for coherence_top (SymbiYosys, coherence.sby).
-// The properties themselves live in rtl/coherence_top.sv under
-// `ifdef FORMAL (SWMR, clean-data, directory consistency at
-// quiescent points, load-returns-latest-store shadow model,
-// response stability, plus cover points) -- they need cache /
-// directory internals that hierarchical references cannot reach
-// in the Yosys frontend. This wrapper just leaves both agent
+// The properties live in formal/coherence_props.sv, instantiated
+// from coherence_top under `ifdef FORMAL (SWMR, clean-data,
+// directory consistency at quiescent points,
+// load-returns-latest-store shadow model, response stability,
+// plus cover points). This wrapper just leaves both agent
 // ports unconstrained; counters/trace are unconnected so they
 // prune out of the solver problem.
 `default_nettype none
