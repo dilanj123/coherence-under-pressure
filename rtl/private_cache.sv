@@ -21,11 +21,27 @@ module private_cache (
     input  wire [1:0]  cmd_state,
     input  wire [31:0] cmd_data,
     input  wire        cmd_write_data
+`ifdef FORMAL
+    // Formal-only observation of all ways, index {set, way} packed
+    // MSB-first (way 7 in the top bits). Not in synthesis/simulation.
+    , output wire [15:0]  dbg_state,
+      output wire [31:0]  dbg_tag,
+      output wire [255:0] dbg_data
+`endif
 );
     reg [1:0]  state [0:7];         // index {set, way}
     reg [3:0]  tag   [0:7];
     reg [31:0] data  [0:7];
     reg        lru   [0:3];         // way to evict next, per set
+
+`ifdef FORMAL
+    assign dbg_state = {state[7], state[6], state[5], state[4],
+                        state[3], state[2], state[1], state[0]};
+    assign dbg_tag   = {tag[7], tag[6], tag[5], tag[4],
+                        tag[3], tag[2], tag[1], tag[0]};
+    assign dbg_data  = {data[7], data[6], data[5], data[4],
+                        data[3], data[2], data[1], data[0]};
+`endif
 
     wire [1:0] set = lookup_addr[1:0];
     wire hit0 = (state[{set, 1'b0}] != 2'd0) && (tag[{set, 1'b0}] == lookup_addr[5:2]);

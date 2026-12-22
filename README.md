@@ -62,6 +62,8 @@ flowchart LR
 | `model/coherence_oracle.py` | The same MESI rules in Python, plus invariant checks |
 | `model/test_oracle.py` | Oracle self-tests |
 | `tb/test_coherence.py` | Cocotb: directed walk, conflicts, arbitration/backpressure, seeded random vs oracle, negative control |
+| `flow/ecp5/` | ECP5 place-and-route via a registered-IO OOC shell (`timing.sdc`, Makefile, measured result) |
+| `formal/coherence.sby` | Scoped formal (SymbiYosys): BMC + cover; properties in `coherence_top.sv` under `ifdef FORMAL` |
 
 ## Run it
 
@@ -73,6 +75,8 @@ make oracle   # Python oracle self-tests
 make sim      # cocotb RTL tests (Verilator)
 make lint     # Verilator -Wall
 make synth    # Yosys synth_ecp5 -> results/synth_ecp5.log
+make route    # ECP5 place-and-route, core Fmax (flow/ecp5/)
+make formal   # scoped formal: BMC + cover (formal/coherence.sby)
 ```
 
 ## Results (measured locally, 22 Dec 2026)
@@ -85,13 +89,30 @@ make synth    # Yosys synth_ecp5 -> results/synth_ecp5.log
   response and all 13 counters compared), and a negative control proving
   the checker rejects corrupted data/hit/counters.
 - Verilator lint `-Wall`: clean.
-- Yosys `synth_ecp5`: **4,426 LUT4 / 3,259 FF**, unrouted, no timing
-  claim. The async-read cache/directory/memory arrays map to registers
-  and LUT muxing, not BRAM — fine at this size, and the first thing to
-  change if it grew.
+- Yosys `synth_ecp5`: **4,426 LUT4 / 3,259 FF** for the bare top. The
+  async-read cache/directory/memory arrays map to registers and LUT
+  muxing, not BRAM — fine at this size, and the first thing to change
+  if it grew.
+- ECP5 place-and-route (`flow/ecp5/`, OOC registered-IO shell,
+  LFE5U-25F/CABGA381/speed-6, seed 1): **68.50 MHz achieved vs
+  50 MHz constraint** (slack +5.40 ns, worst path 14.60 ns,
+  routing-dominated). Utilisation incl. shell: 6,142/24,288 COMB
+  (25%), 3,596 FF (15%), no BRAM. Core timing only — no board/IO
+  claim.
+- Scoped formal (`formal/coherence.sby`, SymbiYosys/bitwuzla, one
+  symbolic line under arbitrary traffic to any address; only
+  assumption `req_op != 3`): **all-properties BMC depth 12 pass**
+  (SWMR, clean copies match memory, directory matches caches at
+  quiescent points, load returns latest store vs a shadow model,
+  response stability), **state-only BMC depth 24 pass** (SWMR +
+  directory consistency, datapath out of the cone), **cover depth
+  20 pass** (M, E, S/S sharing, and stored-data load all reached).
+  Bounded checking, not an unbounded proof — deeper unrolling
+  explodes on the 64-entry directory/SRAM.
 
 ## Limits
 
 One transaction at a time, two agents, one word per line, no byte enables,
-no atomics, no snoop filter, no formal proof. The value here is a correct,
+no atomics, no snoop filter, formal checking bounded (above), routed
+timing core-only via an OOC shell (no board). The value here is a correct,
 checked protocol core that could be widened — not a production cache.

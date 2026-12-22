@@ -2,3 +2,7 @@ tb/sim_build/
 tb/results.xml
 __pycache__/
 results/*.log
+flow/ecp5/build/
+formal/build_bmc/
+formal/build_state/
+formal/build_cover/

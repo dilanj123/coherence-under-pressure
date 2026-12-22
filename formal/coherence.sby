@@ -1,0 +1,42 @@
+# Scoped formal for coherence_top (properties in rtl/coherence_top.sv
+# under `ifdef FORMAL). Run from the repo root, e.g.
+#   sby -f -d formal/build_bmc   formal/coherence.sby bmc
+#   sby -f -d formal/build_state formal/coherence.sby state
+#   sby -f -d formal/build_cover formal/coherence.sby cover
+#
+# Bounded model checking, not an unbounded proof. Two bounds because
+# deep unrolling explodes (64-entry directory + 64-line backing SRAM
+# under arbitrary traffic; solver time roughly doubles per step):
+# all-properties BMC is depth 12 (about two back-to-back
+# transactions, e.g. store miss then intervening load), while the
+# state-only task (FORMAL_NO_DATA: SWMR + directory/cache
+# consistency, datapath out of the cone) runs to depth 24 (roughly
+# four transactions). Cover checks the interesting states are
+# reachable within depth 20, so assertions are not vacuous.
+[tasks]
+bmc
+state
+cover
+
+[options]
+bmc: mode bmc
+bmc: depth 12
+state: mode bmc
+state: depth 24
+cover: mode cover
+cover: depth 20
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+bmc: read -formal -D FORMAL -sv private_cache.sv coherence_top.sv coherence_formal.sv
+state: read -formal -D FORMAL -D FORMAL_NO_DATA -sv private_cache.sv coherence_top.sv coherence_formal.sv
+cover: read -formal -D FORMAL -sv private_cache.sv coherence_top.sv coherence_formal.sv
+prep -top coherence_formal -flatten
+opt_clean
+
+[files]
+rtl/private_cache.sv
+rtl/coherence_top.sv
+formal/coherence_formal.sv
